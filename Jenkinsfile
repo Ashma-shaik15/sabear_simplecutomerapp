@@ -47,43 +47,31 @@ pipeline {
         }
 
         stage('4. Nexus Artifactory') {
-            steps {
-                script {
-                    def pom = readMavenPom file: 'pom.xml'
-                    def warFile = "target/${pom.artifactId}-${BUILD_NUMBER}-SNAPSHOT.war"
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'nexus_keygen',
+                usernameVariable: 'NEXUS_USER',
+                passwordVariable: 'NEXUS_PASSWORD'
+            )
+        ]) {
+            sh '''
+                VERSION="${BUILD_NUMBER}-SNAPSHOT"
+                REPOSITORY_URL="http://52.63.13.147:8081/repository/hiring-app-snapshots"
 
-                    if (!fileExists(warFile)) {
-                        error "WAR file not found: ${warFile}"
-                    }
+                curl --fail --silent --show-error \
+                    --user "$NEXUS_USER:$NEXUS_PASSWORD" \
+                    --upload-file "target/SimpleCustomerApp-${VERSION}.war" \
+                    "$REPOSITORY_URL/com/javatpoint/SimpleCustomerApp/${VERSION}/SimpleCustomerApp-${VERSION}.war"
 
-                    nexusArtifactUploader(
-                        nexusVersion: NEXUS_VERSION,
-                        protocol: NEXUS_PROTOCOL,
-                        nexusUrl: NEXUS_URL,
-                        groupId: pom.groupId,
-                        artifactId: pom.artifactId,
-                        version: "${BUILD_NUMBER}-SNAPSHOT",
-                        repository: NEXUS_REPOSITORY,
-                        credentialsId: NEXUS_CREDENTIAL_ID,
-                        artifacts: [
-                            [
-                                artifactId: pom.artifactId,
-                                classifier: '',
-                                file: warFile,
-                                type: 'war'
-                            ],
-                            [
-                                artifactId: pom.artifactId,
-                                classifier: '',
-                                file: 'pom.xml',
-                                type: 'pom'
-                            ]
-                        ]
-                    )
-                }
-            }
+                curl --fail --silent --show-error \
+                    --user "$NEXUS_USER:$NEXUS_PASSWORD" \
+                    --upload-file pom.xml \
+                    "$REPOSITORY_URL/com/javatpoint/SimpleCustomerApp/${VERSION}/SimpleCustomerApp-${VERSION}.pom"
+            '''
         }
-
+    }
+}
         stage('5. Slack Notification') {
             steps {
                 slackSend(
