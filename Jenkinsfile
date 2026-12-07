@@ -57,7 +57,7 @@ pipeline {
         ]) {
             sh '''
                 VERSION="${BUILD_NUMBER}-SNAPSHOT"
-                REPOSITORY_URL="http://52.63.13.147:8081/repository/hiring-app-snapshots"
+                REPOSITORY_URL="http://172.31.45.54:8081/repository/hiring-app-snapshots"
 
                 curl --fail --silent --show-error \
                     --user "$NEXUS_USER:$NEXUS_PASSWORD" \
