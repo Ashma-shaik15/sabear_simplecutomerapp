@@ -12,7 +12,7 @@ pipeline {
         NEXUS_REPOSITORY = 'hiring-app-snapshots'
         NEXUS_CREDENTIAL_ID = 'nexus_keygen'
         SCANNER_HOME = tool 'sonar_scanner'
-        TOMCAT_URL = 'http://52.63.13.147:8082'
+        TOMCAT_URL = 'http://172.31.45.54:8082'
     }
 
     stages {
